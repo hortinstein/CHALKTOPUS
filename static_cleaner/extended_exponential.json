@@ -10,7 +10,7 @@
     "v5": 20,
     "v6": 32
   },
-  "total_sessions": 314,
+  "total_sessions": 315,
   "sessions": [
     {
       "Location": "CENTRAL ROCK",
@@ -6291,6 +6291,26 @@
       "v5_completed": 0,
       "v5_tried": 0,
       "Comments": 0
+    },
+    {
+      "Location": "MOVEMENT, MD",
+      "Dates": "2026-12-17",
+      "daily_score": 55.5,
+      "vb_completed": 1,
+      "vb_tried": 0,
+      "v0_completed": 1,
+      "v0_tried": 0,
+      "v1_completed": 1,
+      "v1_tried": 0,
+      "v2_completed": 1,
+      "v2_tried": 0,
+      "v3_completed": 6,
+      "v3_tried": 0,
+      "v4_completed": 0,
+      "v4_tried": 1,
+      "v5_completed": 0,
+      "v5_tried": 0,
+      "Comments": "first time getting 6 v3s"
     }
   ]
 }
