@@ -17,3 +17,9 @@ Open the root page on port 8000. The existing Streamlit app also launches the AP
 The site reads `static_cleaner/extended_exponential.json` from the daily export workflow and automatically includes new years. No JavaScript build or Google Sheets connection is needed to view it. The older fallback CSV has fewer sessions, so check sheet access before regenerating the tracked export. The export includes session comments; keep that in mind before publishing.
 
 Run the recap calculation tests with Node.js 20 or newer using `node --test tests/recap.test.mjs`.
+
+## GitHub Pages
+
+Choose **GitHub Actions** as the Pages source. The Pages workflow tests and builds pull requests. It deploys from `master` after a push or a successful run of **Export Static Cleaned Data**. To redeploy manually, run **Bouldering recap on GitHub Pages** on `master`.
+
+The Pages upload contains the recap and a filtered export with dates, gym names and completed climbs by grade. Session comments, raw CSVs and attempts stay out of the Pages upload. The original files remain in the repository.
