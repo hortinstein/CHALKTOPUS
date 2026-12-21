@@ -1,8 +1,11 @@
 import json
+from pathlib import Path
 from typing import Optional
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Chalktopus Climbing API", version="1.0.0")
@@ -170,6 +173,20 @@ def get_locations():
             return json.load(f)
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"Could not load locations: {e}")
+
+
+ROOT = Path(__file__).resolve().parent
+app.mount("/recap", StaticFiles(directory=ROOT / "recap", check_dir=False), name="recap")
+
+
+@app.get("/", include_in_schema=False)
+def year_in_review():
+    return FileResponse(ROOT / "index.html")
+
+
+@app.get("/static_cleaner/extended_exponential.json", include_in_schema=False)
+def recap_sessions():
+    return FileResponse(ROOT / "static_cleaner" / "extended_exponential.json")
 
 
 @app.get("/health")
