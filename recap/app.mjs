@@ -1,4 +1,10 @@
-import { months, metrics, groupYears, summarize, overlap } from "./stats.mjs";
+import {
+  months,
+  metrics,
+  groupYears,
+  summarize as summarizeLog,
+  overlap,
+} from "./stats.mjs";
 import { drawCharts, calendar } from "./charts.mjs";
 import { download } from "./poster.mjs";
 
@@ -29,6 +35,16 @@ const dateLabel = (md) =>
   months[Number(md.slice(0, 2)) - 1] + " " + Number(md.slice(3));
 const rangeLabel = (rows) =>
   [rows[0], rows.at(-1)].map((r) => dateLabel(r.Dates.slice(5))).join(" – ");
+const alexis = new URLSearchParams(location.search).get("climber") === "alexis";
+const feed = alexis
+  ? "alexis/sessions.json"
+  : "static_cleaner/extended_exponential.json";
+const threshold = alexis ? "V1" : "V3";
+const summarize = (rows, start, end) =>
+  summarizeLog(rows, start, end, threshold.toLowerCase());
+$(alexis ? "#alexis" : "#main-log").setAttribute("aria-current", "page");
+if (alexis) document.title = "Chalktopus • Alexis’s year in bouldering";
+
 const colors = ["#dec49a", "#aac2a4", "#d4a48b", "#a6b8c6"];
 const keys = ["sessions", "sends", "hard", "top"];
 const symbols = ["calendar", "holds", "bolt", "trophy"];
@@ -43,7 +59,7 @@ function hero(r, other, range) {
     ? `${r.year} <em>vs</em> ${other.year}`
     : `${r.year} <span class="script">Wrapped<svg viewBox="0 0 280 24" aria-hidden="true"><path d="M0 15Q130 -12 279 15Q150 2 14 22L23 17Z"/></svg></span>`;
   return `<div class="hero"><div class="wrap">
-    <p class="eyebrow">${other ? "Compare years" : "Your year in bouldering"}</p>
+    <p class="eyebrow">${other ? (alexis ? "Alexis · Compare years" : "Compare years") : alexis ? "Alexis’s year in bouldering" : "Your year in bouldering"}</p>
     <h1>${title}</h1>
     <p class="range">${icon("calendar")} ${other ? (range ? range.map(dateLabel).join(" – ") + " · Both years" : "All logged sessions") : rangeLabel(years[r.year]) + ", " + r.year}</p>
   </div></div>`;
@@ -71,7 +87,7 @@ function stats(r, prev, controls) {
     ${keys
       .map(
         (key, i) => `<div class="stat">
-      <div class="label" style="--accent:${colors[i]}">${icon(symbols[i])}${metrics[key]}</div>
+      <div class="label" style="--accent:${colors[i]}">${icon(symbols[i])}${key === "hard" ? threshold + "+ sends" : metrics[key]}</div>
       <div class="value">${r[key]}</div>
       <div class="change">${change(r, prev, key, !!controls)}</div></div>`,
       )
@@ -178,12 +194,12 @@ function compareControls(year, base, dates, matched) {
 function progress(r, other) {
   if (!r.sends || !other.sends) return "";
   const share = (year) => ((year.hard * 100) / year.sends).toFixed(1);
-  return `<p class="mix">V3 and harder made up <b>${share(r)}%</b> of your sends in ${r.year}, compared with <b>${share(other)}%</b> in ${other.year}.</p>`;
+  return `<p class="mix">${threshold} and harder made up <b>${share(r)}%</b> of your sends in ${r.year}, compared with <b>${share(other)}%</b> in ${other.year}.</p>`;
 }
 
 function history(year) {
   return `<section class="panel"><div class="row"><h2>Year by year</h2><small>All logged sessions</small></div>
-    <div class="table-wrap"><table><thead><tr><th>Year</th><th>First – last session</th><th>Sessions</th><th>Sends</th><th>Sends / session</th><th>V3+ sends</th><th>Top grade</th></tr></thead>
+    <div class="table-wrap"><table><thead><tr><th>Year</th><th>First – last session</th><th>Sessions</th><th>Sends</th><th>Sends / session</th><th>${threshold}+ sends</th><th>Top grade</th></tr></thead>
     <tbody>${ids
       .map((id) => {
         const r = summarize(years[id]);
@@ -216,7 +232,8 @@ function render() {
   });
   $("#save").title = "Download " + year + " recap image";
   $("#save").disabled = false;
-  $("#save").onclick = () => download(summarize(years[year]));
+  $("#save").onclick = () =>
+    download(summarize(years[year]), alexis ? "Alexis" : "");
   const controls = comparing ? compareControls(year, base, dates, range) : "";
   $("main").innerHTML =
     hero(r, other, range) +
@@ -225,7 +242,7 @@ function render() {
     ${charts(r, other)}
     ${comparing ? history(year) : calendar(r) + highlights(r)}
     <footer>Chalktopus · ${rangeLabel(years[year])}, ${year} · ${countLabel(years[year].length, "session")} logged<br>
-    Sends count completed climbs only. V3+ includes all sends at V3 or harder.</footer></div>`;
+    Sends count completed climbs only. ${threshold}+ includes all sends at ${threshold} or harder.${alexis ? " VB is V Intro in Alexis’s log." : ""}</footer></div>`;
   updateCharts();
   $("#year").onchange = (e) => {
     const next = e.target.value;
@@ -278,7 +295,7 @@ for (const event of ["pointermove", "pointerdown", "focusin"])
 for (const event of ["scroll", "focusout", "pointerleave"])
   document.addEventListener(event, () => (tooltip.hidden = true));
 try {
-  const response = await fetch("static_cleaner/extended_exponential.json");
+  const response = await fetch(feed);
   if (!response.ok) throw Error("Climbing export unavailable");
   years = groupYears((await response.json()).sessions);
   ids = Object.keys(years).sort().reverse();
@@ -289,5 +306,5 @@ try {
 } catch (error) {
   console.error(error);
   $("main").innerHTML =
-    '<p class="wrap">Unable to load your climbing log. Check the static export and <a href="./">try again</a>.</p>';
+    '<p class="wrap">Unable to load your climbing log. Check the static export and <a href="">try again</a>.</p>';
 }

@@ -35,13 +35,15 @@ jobs:
       - run: node --test tests/recap.test.mjs
       - name: Build public site
         run: |
-          mkdir -p _site/static_cleaner
+          mkdir -p _site/static_cleaner _site/alexis
           cp -R index.html recap _site/
-          jq -e '{
-            sessions: [.sessions[] | with_entries(
-              select(.key | test("^(Dates|Location|v(b|[0-9]+)_completed)$"))
-            )]
-          } | select(.sessions | length > 0)' static_cleaner/extended_exponential.json > _site/static_cleaner/extended_exponential.json
+          for log in static_cleaner/extended_exponential.json alexis/sessions.json; do
+            jq -e '{
+              sessions: [.sessions[] | with_entries(
+                select(.key | test("^(Dates|Location|v(b|[0-9]+)_completed)$"))
+              )]
+            } | select(.sessions | length > 0)' "$log" > "_site/$log"
+          done
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         with:

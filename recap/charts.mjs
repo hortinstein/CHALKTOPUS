@@ -111,6 +111,7 @@ export function drawCharts(reports, metric) {
 
 export function calendar(report) {
   let i = 0;
+  const peak = Math.max(1, ...report.days.values());
   const d = new Date(report.year + "-01-01T00:00:00Z");
   const offset = (d.getUTCDay() + 6) % 7;
   const col = (i) => Math.floor((i + offset) / 7) + 2;
@@ -129,7 +130,7 @@ export function calendar(report) {
     const color =
       sends === undefined
         ? heat[0]
-        : heat[Math.max(1, Math.min(4, Math.ceil(sends / 4)))];
+        : heat[Math.max(1, Math.ceil((sends / peak) * (heat.length - 1)))];
     const tip =
       date + " · " + (sends === undefined ? "No session" : sends + " sends");
     cells += `<div class="day ${half}" data-tip="${tip}" style="--row:${((i + offset) % 7) + 2};--col:${col(i)};--tint:${color}"></div>`;
@@ -139,5 +140,5 @@ export function calendar(report) {
   return `<section class="panel"><div class="row"><h2>Days on the wall</h2>
     <div class="legend">Less ${heat.map((color) => `<i class="key" style="--tint:${color}"></i>`).join("")} More</div></div>
     <div class="calendar-wrapper"><div class="calendar" style="--weeks:${col(i - 1) - 1}">${cells}</div></div>
-    <div class="note"><b>${report.days.size} active days</b> · Each square shows the day’s total sends.</div></section>`;
+    <div class="note"><b>${report.days.size} active days</b> · Color shows daily sends relative to the busiest day that year.</div></section>`;
 }
