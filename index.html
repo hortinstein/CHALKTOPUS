@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#161716" />
+    <title>Chalktopus • Your year in bouldering</title>
+    <link rel="icon" href="recap/octopus.svg" />
+    <link rel="stylesheet" href="recap/style.css" />
+    <script type="module" src="recap/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a href="./" class="brand"
+          ><img src="recap/octopus.svg" alt="" />CHALKTOPUS</a
+        >
+        <nav aria-label="Reports">
+          <a id="review" href="#review"
+            ><span data-icon="holds"></span>Year in review</a
+          >
+          <a id="compare" href="#compare"
+            ><span data-icon="compare"></span>Compare years</a
+          >
+        </nav>
+        <div class="actions">
+          <label class="picker"
+            ><span data-icon="calendar"></span
+            ><select id="year" aria-label="Climbing year"></select
+            ><span data-icon="down"></span
+          ></label>
+          <button
+            id="save"
+            aria-label="Download recap image"
+            title="Download recap image"
+            disabled
+          >
+            <span data-icon="download"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main><p class="wrap">Loading climbing log…</p></main>
+    <div role="tooltip" hidden></div>
+  </body>
+</html>

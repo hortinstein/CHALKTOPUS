@@ -1,0 +1,63 @@
+name: Bouldering recap on GitHub Pages
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  # The daily export uses GITHUB_TOKEN, so its push won't start another push workflow.
+  workflow_run:
+    workflows: ["Export Static Cleaned Data"]
+    branches: [master]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # An export can commit new data after the triggering workflow starts.
+          ref: ${{ github.event_name == 'workflow_run' && 'master' || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/recap.test.mjs
+      - name: Build public site
+        run: |
+          mkdir -p _site/static_cleaner
+          cp -R index.html recap _site/
+          jq -e '{
+            sessions: [.sessions[] | with_entries(
+              select(.key | test("^(Dates|Location|v(b|[0-9]+)_completed)$"))
+            )]
+          } | select(.sessions | length > 0)' static_cleaner/extended_exponential.json > _site/static_cleaner/extended_exponential.json
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
