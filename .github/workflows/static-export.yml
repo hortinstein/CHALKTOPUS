@@ -24,10 +24,22 @@ jobs:
       - name: Run static export
         run: python export_static.py
 
+      - name: Export Alexis's worksheet
+        id: alexis
+        continue-on-error: true
+        run: |
+          python -m unittest discover -s tests
+          python -m alexis.export
+
       - name: Commit and push exported data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add static_cleaner/
+          if [ "${{ steps.alexis.outcome }}" = success ]; then
+            git add alexis/sessions.json
+          else
+            echo "::warning::Alexis refresh failed. Keeping the last successful export."
+          fi
           git diff --cached --quiet || git commit -m "chore: update static cleaned data [skip ci]"
           git push

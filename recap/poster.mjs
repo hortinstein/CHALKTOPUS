@@ -1,4 +1,4 @@
-export async function download(r) {
+export async function download(r, name) {
   const canvas = document.createElement("canvas");
   canvas.width = 1500;
   canvas.height = 840;
@@ -23,7 +23,9 @@ export async function download(r) {
     ctx.fillText(text, x, y);
   }
   write(
-    "CHALKTOPUS   /   YOUR YEAR IN BOULDERING",
+    name
+      ? `CHALKTOPUS   /   ${name.toUpperCase()}   /   BOULDERING`
+      : "CHALKTOPUS   /   YOUR YEAR IN BOULDERING",
     65,
     90,
     "800 22px DM",
@@ -38,7 +40,7 @@ export async function download(r) {
   const stats = [
     [r.sessions, "Sessions"],
     [r.sends, "Sends"],
-    [r.hard, "V3+ sends"],
+    [r.hard, `${r.threshold}+ sends`],
     [r.top, "Top grade"],
   ];
   stats.forEach(([v, label], i) => {
@@ -54,6 +56,6 @@ export async function download(r) {
   });
   const link = document.createElement("a");
   link.href = canvas.toDataURL();
-  link.download = "Chalktopus-" + r.year + ".png";
+  link.download = `Chalktopus-${name ? name + "-" : ""}${r.year}.png`;
   link.click();
 }

@@ -48,3 +48,20 @@ test("matched comparisons use both boundaries inclusively", () => {
   assert.equal(overlap(a.slice(0, 1), b), null);
   assert.equal(summarize(a, "04-01", "05-01").top, "—");
 });
+
+test("each log uses its own progress grade, including matched ranges", () => {
+  const rows = [
+    session("2026-02-01", { v2_completed: 3 }),
+    session("2026-03-01", {
+      vb_completed: 4,
+      v1_completed: 2,
+      v3_completed: 1,
+    }),
+  ];
+  const alexis = summarize(rows, "03-01", "03-31", "v1");
+  assert.equal(alexis.threshold, "V1");
+  assert.equal(alexis.hard, 3);
+  assert.equal(alexis.monthly[2].hard, 3);
+  assert.equal(alexis.sends, 7);
+  assert.equal(summarize(rows).hard, 1);
+});

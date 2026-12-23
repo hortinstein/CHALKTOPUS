@@ -5,7 +5,6 @@ export const grades = ["vb", ...Array.from({ length: 7 }, (_, i) => "v" + i)];
 export const metrics = {
   sends: "Total sends",
   sessions: "Sessions",
-  hard: "V3+ sends",
   top: "Top grade",
 };
 
@@ -22,7 +21,14 @@ export function groupYears(rows) {
   return years;
 }
 
-export function summarize(entries, start = "01-01", end = "12-31") {
+export function summarize(
+  entries,
+  start = "01-01",
+  end = "12-31",
+  threshold = "v3",
+) {
+  const minGrade = grades.indexOf(threshold);
+  if (minGrade < 0) throw new Error("Unknown progress grade");
   const monthly = months.map(() => ({ sends: 0, sessions: 0, hard: 0 }));
   const counts = grades.map(() => 0);
   const gyms = new Map();
@@ -45,7 +51,7 @@ export function summarize(entries, start = "01-01", end = "12-31") {
       const n = Number(entry[grade + "_completed"]) || 0;
       counts[i] += n;
       total += n;
-      if (i >= grades.indexOf("v3")) month.hard += n;
+      if (i >= minGrade) month.hard += n;
     });
     month.sends += total;
     sends += total;
@@ -60,6 +66,7 @@ export function summarize(entries, start = "01-01", end = "12-31") {
     monthly,
     counts,
     days,
+    threshold: threshold.toUpperCase(),
     hard: monthly.reduce((sum, m) => sum + m.hard, 0),
     top: grades[top]?.toUpperCase() ?? "—",
     topCount: counts[top] ?? 0,

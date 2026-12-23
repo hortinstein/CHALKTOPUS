@@ -189,6 +189,11 @@ def recap_sessions():
     return FileResponse(ROOT / "static_cleaner" / "extended_exponential.json")
 
 
+@app.get("/alexis/sessions.json", include_in_schema=False)
+def alexis_sessions():
+    return FileResponse(ROOT / "alexis" / "sessions.json")
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
