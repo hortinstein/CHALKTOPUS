@@ -10,7 +10,7 @@
     "v5": 13,
     "v6": 21
   },
-  "total_sessions": 318,
+  "total_sessions": 319,
   "sessions": [
     {
       "Location": "CENTRAL ROCK",
@@ -6371,6 +6371,26 @@
       "v5_completed": 0,
       "v5_tried": 2,
       "Comments": "very close to getting the v5 near final hold"
+    },
+    {
+      "Location": "VERTICAL WORLD, WA",
+      "Dates": "2026-12-26",
+      "daily_score": 4,
+      "vb_completed": 0,
+      "vb_tried": 0,
+      "v0_completed": 2,
+      "v0_tried": 0,
+      "v1_completed": 1,
+      "v1_tried": 0,
+      "v2_completed": 0,
+      "v2_tried": 2,
+      "v3_completed": 0,
+      "v3_tried": 0,
+      "v4_completed": 0,
+      "v4_tried": 0,
+      "v5_completed": 0,
+      "v5_tried": 0,
+      "Comments": "got youth v0-5"
     }
   ]
 }
